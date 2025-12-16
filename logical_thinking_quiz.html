@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار: التفكير المنطقي والمنهج التجريبي</title>
+    <style>
+        /* ==================== CSS Styling ==================== */
+        :root {
+            --primary-color: #0b2e4b; /* أزرق داكن للخلفية */
+            --secondary-color: #3498db; /* أزرق فاتح للعناوين */
+            --accent-color: #e74c3c; /* أحمر للخطأ */
+            --success-color: #2ecc71; /* أخضر للنجاح */
+            --bg-color: #f4f7f6; /* خلفية المحتوى */
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 30px 10px;
+            text-align: right;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 25px 35px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            border-bottom: 4px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            background-color: var(--bg-color);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .question-card {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .option-button {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 2px solid #bdc3c7;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1em;
+            text-align: right;
+            outline: none;
+        }
+
+        .option-button:hover:not(.disabled) {
+            background-color: #ecf0f1;
+            border-color: var(--secondary-color);
+        }
+        
+        /* حالات الإجابة */
+        .correct-answer {
+            background-color: var(--success-color) !important;
+            color: white !important;
+            border-color: var(--success-color) !important;
+        }
+        
+        .wrong-answer {
+            background-color: var(--accent-color) !important;
+            color: white !important;
+            border-color: var(--accent-color) !important;
+        }
+
+        .feedback-text {
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .feedback-correction {
+            color: var(--accent-color);
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        #results-screen {
+            text-align: center;
+            padding: 30px;
+            border: 4px double var(--success-color);
+            border-radius: 15px;
+            margin-top: 40px;
+            background-color: var(--bg-color);
+        }
+        #results-screen p {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        #final-score {
+            font-size: 2em;
+            color: var(--success-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> اختبار التفكير المنطقي والمنهج التجريبي </h1>
+        <p style="text-align: center; color: var(--text-color);">اختبار قصير من 13 سؤالاً يشمل مفاهيم الاستدلال ومراحل المنهج التجريبي.</p>
+
+        <div id="quiz-container">
+            </div>
+
+        <div id="results-screen" style="display:none;">
+            <h2>🏆 نتائج الاختبار النهائي 🏆</h2>
+            <p>لقد أكملت جميع الأسئلة!</p>
+            <p>درجتك النهائية هي: <span id="final-score"></span> / 13</p>
+            <p id="result-message"></p>
+        </div>
+    </div>
+
+    <script>
+        
+        const quizData = [
+            // ========================= Group 1: Multiple Choice (7 questions) =========================
+            {
+                q: "1. العملية المنطقية التي ننتقل فيها من مقدمات معينة إلى نتيجة تترتب على تلك المقدمات تسمى:",
+                options: ["الملاحظة العينية", "الاستدلال", "صياغة القانون"],
+                correctIndex: 1
+            },
+            {
+                q: "2. أي من الخصائص التالية تنطبق على الاستدلال الاستنباطي (المنطق الأرسطي)؟",
+                options: ["ينطلق من الجزء إلى الكل", "لا يحمل أي معلومة جديدة", "أساسه التجربة العلمية والملاحظة"],
+                correctIndex: 1
+            },
+            {
+                q: "3. ما هو الاتجاه الذي ينطلق فيه الباحث عند استخدام المنهج الاستقرائي التجريبي؟",
+                options: ["من قاعدة كلية إلى حالة جزئية", "من فرضية إلى تجريب", "من الجزء إلى الكل لاستخلاص قانون عام"],
+                correctIndex: 2
+            },
+            {
+                q: "4. عند ملاحظة تمدد عدة معادن ثم تعميم قانون بأن 'كل المعادن تتمدد بالحرارة'، فهذا مثال على:",
+                options: ["التفكير الناقد", "الاستدلال الاستقرائي", "الاستدلال الاستنباطي"],
+                correctIndex: 1
+            },
+            {
+                q: "5. المرحلة التي تبدأ بمعاينة الواقع العيني ورصد العلاقات التي تربط الأحداث تسمى:",
+                options: ["الفرضية", "صياغة القانون", "الملاحظة"],
+                correctIndex: 2
+            },
+            {
+                q: "6. المرحلة التي يتم فيها اختبار أو امتحان صدق الفرضيات التفسيرية من عدمه، هي مرحلة:",
+                options: ["صياغة القانون", "التجريب", "الاستدلال"],
+                correctIndex: 1
+            },
+            {
+                q: "7. إذا ثبت بالتجريب صدق فرضية ما، فإن العلاقة المثبتة بين الأسباب والمسببات تتحول إلى:",
+                options: ["نظرية احتمالية", "سؤال جديد", "قانون يتم تعميمه"],
+                correctIndex: 2
+            },
+
+            // ========================= Group 2: True/False and Classification (6 questions) =========================
+            {
+                q: "8. (صح أو خطأ): المنطق الأرسطي الاستنباطي يعتمد على التجربة العلمية والتحليل ليصل إلى نتائج علمية حقيقية.",
+                options: ["صح", "خطأ"],
+                correctIndex: 1, // خطأ
+                feedback: "التصحيح: المنطق الاستنباطي يعتمد على القياس ولا يحمل معلومة جديدة، أما الاستقرائي فيعتمد على التجربة والملاحظة.",
+                type: 'tf'
+            },
+            {
+                q: "9. (صح أو خطأ): الفرضية هي مجرد الملاحظات التي يقدمها الباحث لتعليل الظاهرة.",
+                options: ["صح", "خطأ"],
+                correctIndex: 1, // خطأ
+                feedback: "التصحيح: الفرضية هي التفسيرات الممكنة التي يبنيها العقل للحدث الذي لا تقدم الملاحظات تعليلاً له.",
+                type: 'tf'
+            },
+            {
+                q: "10. (صح أو خطأ): صياغة القانون هي المرحلة النهائية التي يتم فيها تعميم العلاقة المثبتة على كل الظواهر المشابهة.",
+                options: ["صح", "خطأ"],
+                correctIndex: 0, // صح
+                type: 'tf'
+            },
+            {
+                q: "11. صنف العملية المنطقية: الانطلاق من ملاحظات جزئية (كالحديد والنحاس) للوصول إلى أن 'كل المعادن تتمدد بالحرارة'.",
+                options: ["استدلال استنباطي", "استدلال استقرائي"],
+                correctIndex: 1, // استقرائي
+                type: 'classification'
+            },
+            {
+                q: "12. صنف العملية المنطقية: الانطلاق من أن 'كل طالب ناجح هو مجتهد' للوصول إلى أن 'سارة مجتهدة'.",
+                options: ["استدلال استنباطي", "استدلال استقرائي"],
+                correctIndex: 0, // استنباطي
+                type: 'classification'
+            },
+            {
+                q: "13. صنف المنهج الذي يتميز بأنه 'إجراء عقلي أكثر وثوقاً' ويقوم على الملاحظة والتجربة.",
+                options: ["الاستنباط الأرسطي", "المنهج الاستقرائي التجريبي"],
+                correctIndex: 1, // استقرائي
+                type: 'classification'
+            },
+        ];
+
+        let score = 0;
+        const quizContainer = document.getElementById('quiz-container');
+
+        // ==================== Quiz Logic Functions ====================
+
+        function loadQuiz() {
+            quizContainer.innerHTML = '';
+            
+            // Add a title for the first section
+            const mcqTitle = document.createElement('h2');
+            mcqTitle.textContent = "الجزء الأول: الاختيار من متعدد ومراحل المنهج التجريبي (الأسئلة 1-7)";
+            quizContainer.appendChild(mcqTitle);
+
+            quizData.forEach((qData, qIndex) => {
+                const card = document.createElement('div');
+                card.classList.add('question-card');
+                card.id = `q-${qIndex}`;
+
+                // Question Text
+                const qText = document.createElement('div');
+                qText.classList.add('question-text');
+                qText.textContent = qData.q;
+                card.appendChild(qText);
+
+                // Options Container
+                const optionsDiv = document.createElement('div');
+                optionsDiv.classList.add('options-grid');
+                
+                // Feedback Container (Hidden initially)
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.classList.add('feedback-text');
+                feedbackDiv.style.display = 'none';
+
+                qData.options.forEach((option, oIndex) => {
+                    const button = document.createElement('button');
+                    button.classList.add('option-button');
+                    
+                    // Add choice letters (أ, ب, ج) for MCQ or just text for T/F
+                    let choicePrefix = '';
+                    if (qIndex < 7) {
+                        // For MCQ
+                        choicePrefix = String.fromCharCode(0x0623 + oIndex); // 0x0623 is the Arabic letter Alif 'أ'
+                    } else if (qData.type === 'tf') {
+                        // For True/False, only options 0 and 1 need styling
+                        if (oIndex === 0) choicePrefix = 'أ';
+                        if (oIndex === 1) choicePrefix = 'ب';
+                    } else {
+                        // For Classification
+                        choicePrefix = String.fromCharCode(0x0623 + oIndex);
+                    }
+
+                    button.textContent = `${choicePrefix} ${option}`.trim();
+
+                    button.onclick = () => checkAnswer(qIndex, oIndex, button, feedbackDiv);
+                    optionsDiv.appendChild(button);
+                });
+
+                card.appendChild(optionsDiv);
+                card.appendChild(feedbackDiv);
+                quizContainer.appendChild(card);
+                
+                // Add a title for the second section
+                if (qIndex === 6) { // After question 7 (index 6)
+                    const tfcTitle = document.createElement('h2');
+                    tfcTitle.textContent = "الجزء الثاني: صح/خطأ والتصنيف بين الاستدلال الاستنباطي والاستقرائي (الأسئلة 8-13)";
+                    quizContainer.appendChild(tfcTitle);
+                }
+            });
+
+            // Add a completion button at the end
+            const completeButton = document.createElement('button');
+            completeButton.classList.add('next-btn');
+            completeButton.textContent = "إنهاء الاختبار وعرض النتائج";
+            completeButton.style.cssText = 'display: block; width: 60%; margin: 30px auto; padding: 15px; background-color: var(--secondary-color); color: white; border: none; font-size: 1.2em; border-radius: 8px; cursor: pointer;';
+            completeButton.onclick = showResults;
+            quizContainer.appendChild(completeButton);
+        }
+
+        function checkAnswer(qIndex, selectedIndex, selectedButton, feedbackDiv) {
+            const qData = quizData[qIndex];
+            const correctIndex = qData.correctIndex;
+            const card = document.getElementById(`q-${qIndex}`);
+            
+            // Disable all buttons in the current card
+            card.querySelectorAll('.option-button').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('disabled');
+            });
+
+            if (selectedIndex === correctIndex) {
+                // Correct Answer
+                score++;
+                selectedButton.classList.add('correct-answer');
+                feedbackDiv.innerHTML = '✅ إجابة صحيحة! أحسنت.';
+                feedbackDiv.style.color = 'var(--success-color)';
+            } else {
+                // Wrong Answer
+                selectedButton.classList.add('wrong-answer');
+                // Highlight the correct answer
+                card.querySelectorAll('.option-button')[correctIndex].classList.add('correct-answer');
+                
+                feedbackDiv.innerHTML = '❌ إجابة خاطئة. الإجابة الصحيحة محددة باللون الأخضر.';
+                
+                // Add specific correction if available (for T/F questions)
+                if (qData.feedback) {
+                    feedbackDiv.innerHTML += `<div class="feedback-correction">${qData.feedback}</div>`;
+                }
+                feedbackDiv.style.color = 'var(--accent-color)';
+            }
+            
+            feedbackDiv.style.display = 'block';
+        }
+
+        function showResults() {
+            // Hide quiz, show results screen
+            quizContainer.style.display = 'none';
+            document.getElementById('results-screen').style.display = 'block';
+
+            const totalQuestions = quizData.length;
+            const percentage = (score / totalQuestions) * 100;
+            const finalScoreElement = document.getElementById('final-score');
+            const resultMessageElement = document.getElementById('result-message');
+
+            finalScoreElement.textContent = score;
+
+            if (score === totalQuestions) {
+                resultMessageElement.innerHTML = 'مذهل! 🌟 لقد حصلت على درجة كاملة. إتقان تام للمفاهيم.';
+                resultMessageElement.style.color = 'var(--success-color)';
+            } else if (percentage >= 70) {
+                resultMessageElement.innerHTML = 'أداء ممتاز! لديك فهم جيد جداً للمنهج. واصلي المراجعة.';
+                resultMessageElement.style.color = 'var(--secondary-color)';
+            } else {
+                resultMessageElement.innerHTML = 'مراجعة موفقة! يرجى التركيز على الفرق بين الاستدلال الاستنباطي والاستقرائي ومراحل المنهج التجريبي.';
+                resultMessageElement.style.color = 'var(--accent-color)';
+            }
+        }
+
+        // Initialize on load
+        loadQuiz();
+        
+    </script>
+</body>
+</html>
